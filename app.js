@@ -62,6 +62,11 @@ const G = {
 };
 window.__errs = [];
 
+/* Skolappar's snippet (index.html): a game (fold, then five tiles) is a round and each tile a level,
+   for a teacher's class mode */
+const report = (name, value) => window.skolappar?.event(name, value);
+let forstaSlag = 0;   // tiles flipped with the first slap this game
+
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function lerp(a, b, k) { return a + (b - a) * k; }
 function later(sec, fn) { G.timers.push({ at: G.t + sec, fn: fn }); }
@@ -268,6 +273,7 @@ function nastaRuta(forsta) {
     inT: forsta ? 0 : 0
   };
   G.fas = 'spel';
+  report('level', G.runda + 1);
 }
 
 function nyttSpel() {
@@ -275,6 +281,8 @@ function nyttSpel() {
   G.runda = 0; G.klar = 0; G.misses = 0; G.hint = false;
   G.conf = []; G.gnistor = []; G.puff = []; G.timers = []; G.drag = null; G.swipe = null;
   G.rundaToken++; G.startTid = G.t; G.skak = 0;
+  forstaSlag = 0;
+  report('round_start');
   nyttPapper();
   SND.knapp();
   speak(ROST.start, true);
@@ -314,6 +322,7 @@ function slap(fart, langd) {
     speak(ROST.snabbare, true);
     if (G.misses >= 2 && !G.hint) {
       G.hint = true;
+      report('hint');
       later(1.0, function () { if (G.fas === 'spel') speak(ROST.pilen, true); });
     }
     return;
@@ -323,6 +332,7 @@ function slap(fart, langd) {
 
 function vandRuta() {
   const p = G.papper, m = G.mot;
+  if (G.screen === 'spel' && G.misses === 0) forstaSlag++;
   G.fas = 'vand';
   G.puff.push({ x0: p.x, y0: p.y, x1: m.x, y1: m.y, t: 0, svag: false });
   SND.svep();
@@ -353,6 +363,7 @@ function vandRuta() {
 }
 
 function fest() {
+  report('round_done', Math.round(100 * forstaSlag / RUNDOR));
   G.screen = 'fest';
   G.fas = 'spel';
   G.runda = 0;
