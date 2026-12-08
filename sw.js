@@ -1,5 +1,5 @@
 /* Slå rutan — offline efter första besöket. */
-const CACHE = 'kotten-slarutan-v7';
+const CACHE = 'kotten-slarutan-v8';
 const ASSETS = [
   "index.html", "app.js", "kotten.js", "kotten/hej-utan.svg", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png",
